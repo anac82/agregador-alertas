@@ -1,0 +1,25 @@
+name: Diagnostico secret
+
+on:
+  workflow_dispatch:
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Imprimir tamanho do secret
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          echo "Tamanho do secret: ${#OPENAI_API_KEY} caracteres"
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "❌ Secret está VAZIO ou não chegou ao workflow"
+          else
+            echo "✅ Secret chegou ao workflow"
+            echo "Primeiros 7 caracteres: ${OPENAI_API_KEY:0:7}..."
+          fi
+
+      - name: Listar todas as variáveis de ambiente (mascaradas)
+        run: |
+          echo "Variáveis começando com OPENAI:"
+          env | grep -i openai | sed 's/=.*/=<oculto>/'

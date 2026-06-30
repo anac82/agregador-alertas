@@ -1,0 +1,46 @@
+name: Varredura de pesquisas
+
+on:
+  schedule:
+    - cron: '0 11 * * *'    # 08h Brasília
+    - cron: '0 15 * * *'    # 12h Brasília
+    - cron: '0 21 * * *'    # 18h Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  varrer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependências
+        run: pip install requests
+
+      - name: Rodar varredura
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python scripts/buscar_pesquisas.py
+
+      - name: Commitar mudanças
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add posts/ data/ README.md
+
+          if git diff --staged --quiet; then
+            echo "Sem mudanças"
+            exit 0
+          fi
+
+          git commit -m "varredura $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push origin main
